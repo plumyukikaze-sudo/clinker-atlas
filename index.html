@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08111e">
+  <meta name="description" content="在 3D 地球上比较各国熟料产能，选择国家查询厂区、窑线及在建项目。">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <title>全球熟料产能 · 空间沙盘 v0.4.2</title>
+  <script type="module" crossorigin src="./assets/index-B_KZ0CUj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DrWG0qXF.css">
+</head>
+<body data-mode="global" data-ready="false">
+  <header id="header">
+    <img class="brand" src="./mark.svg" alt="" width="36" height="36">
+    <h1>全球熟料产能 <small id="app-version">v0.4.2</small></h1>
+    <button id="snapshot" class="badge" title="查看快照信息"><i data-icon="details"></i><span>数据说明</span></button>
+    <div class="spacer"></div>
+    <span id="date"><i data-icon="calendar"></i>更新 <time></time></span>
+    <span class="divider"></span>
+    <button id="settings" title="显示设置" aria-expanded="false" aria-controls="options"><i data-icon="settings"></i></button>
+    <button id="help" title="操作指南"><i data-icon="help"></i></button>
+    <button id="full" title="进入全屏"><i data-icon="full"></i></button>
+  </header>
+  <main>
+    <div id="backdrop"></div>
+    <div id="map" aria-label="交互式三维地图"></div>
+    <canvas id="labels" aria-hidden="true"></canvas>
+    <section id="trail" class="glassy" aria-label="视图导航" hidden>
+      <button id="back" title="返回上次视角"><i data-icon="left"></i>返回</button>
+      <span class="divider"></span><strong id="trail-name"></strong>
+      <button id="fit" title="查看全国"><i data-icon="frame"></i>查看全国</button>
+    </section>
+    <div id="filter" class="glassy switch" role="group" aria-label="产能范围">
+      <button id="both" aria-pressed="true">在运＋在建</button><button id="only" aria-pressed="false">仅在运</button>
+    </div>
+    <aside id="panel" class="glassy" aria-label="产能统计及列表">
+      <button id="toggle-panel" title="收起统计面板" aria-expanded="true" aria-controls="list"><i data-icon="collapse"></i></button>
+      <div id="summary"></div>
+      <section class="browse">
+        <div class="list-title"><h2 id="list-name">国家和地区</h2><span id="count"></span><div class="spacer"></div>
+          <button id="sort" title="切换产能排序"><span>产能</span><i data-icon="sort"></i></button>
+        </div>
+        <div id="searchbox"><i data-icon="search"></i>
+          <input type="search" id="search" autocomplete="off" placeholder="搜索国家或地区" aria-label="搜索国家或地区" maxlength="70">
+          <button id="clear" title="清空搜索" hidden><i data-icon="close"></i></button>
+          <kbd>/</kbd>
+        </div>
+        <div id="list" aria-labelledby="list-name"></div>
+      </section>
+      <section id="detail" hidden aria-label="厂区详情"></section>
+    </aside>
+    <button id="open-panel" class="glassy" title="展开统计面板" hidden><i data-icon="panel"></i><span>统计与列表</span></button>
+    <nav id="tools" aria-label="地图控制">
+      <button id="north" class="glassy" title="恢复正北方向" aria-label="恢复正北方向">
+        <small>北</small><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f1f7ff" d="M12 1 19 19 12 15Z"/><path fill="#6b8baa" d="M12 1 5 19 12 15Z"/></svg>
+      </button>
+      <div class="glassy">
+        <button id="plus" title="放大"><i data-icon="plus"></i></button>
+        <button id="minus" title="缩小"><i data-icon="minus"></i></button>
+        <button id="tilt" title="切换俯视和倾斜视角" aria-pressed="false"><i data-icon="tilt"></i></button>
+      </div>
+      <button id="world" title="查看全球" class="glassy"><i data-icon="globe"></i></button>
+    </nav>
+    <div id="legend" class="glassy">
+      <div class="legendItems"><span><b class="swatch op"></b>在运</span><span id="ucKey"><b class="swatch uc"></b>在建</span></div>
+      <span class="divider"></span>
+      <span id="unit">百万吨／年</span>
+      <button id="scale" title="设置柱高比例" aria-controls="options"><i data-icon="scale"></i><span id="scale-name">非线性</span><i data-icon="up"></i></button>
+    </div>
+    <div id="context-hint" role="status" hidden></div>
+    <div id="attribution"><a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre</a> · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a><span id="online-credit" hidden> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></div>
+    <div id="tooltip" role="tooltip" hidden></div>
+    <div id="notice" class="glassy" role="status" hidden><span></span><button id="retry" hidden>重试</button></div>
+    <section id="options" class="glassy" aria-label="显示设置" hidden>
+      <div class="row"><h2>显示设置</h2><button id="close-options" title="关闭设置"><i data-icon="close"></i></button></div>
+      <h3>柱高比例</h3>
+      <div class="switch" role="group" aria-label="柱高比例">
+        <button id="power" aria-pressed="true">非线性</button><button id="linear" aria-pressed="false">线性</button>
+      </div>
+      <div id="ruler"></div><p id="scale-note"></p>
+      <label>地图名称标签<input id="names" type="checkbox" checked role="switch"></label>
+      <label>经纬网<input id="grid" type="checkbox" checked role="switch"></label>
+      <label>在线道路与水系<input id="roads" type="checkbox" role="switch"></label>
+      <p>放大后显示 OpenFreeMap 地理细节。基础地图可离线使用。</p>
+    </section>
+    <div id="loading" role="status"><div class="loader"></div><p>正在载入产能数据</p><progress max="100" value="10"></progress><button id="reload" hidden>重新加载</button></div>
+  </main>
+  <dialog id="info" aria-labelledby="info-title"><div class="row"><h2 id="info-title"></h2><button id="close-info" title="关闭"><i data-icon="close"></i></button></div><div id="info-body"></div></dialog>
+  <div id="live" class="sr" aria-live="polite"></div>
+  <noscript>请启用 JavaScript 以查看交互式沙盘。</noscript>
+</body></html>
